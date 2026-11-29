@@ -9,6 +9,10 @@
 (function () {
   var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
+  function listJoin(a) {
+    return a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
+  }
+
   function ord(n) {
     var s = ["th", "st", "nd", "rd"], v = n % 100;
     return n + (s[(v - 20) % 10] || s[v] || s[0]);
@@ -162,7 +166,7 @@
       "",
       "Attached is our engagement letter. It sets out what we'll do for you from " + start + ". Three parts matter most:",
       "",
-      "1. What's included: " + schedules.map(function (s) { return s.name.toLowerCase(); }).join(", ") + ". Anything else is quoted before we start, so there are no surprise bills.",
+      "1. What's included: " + listJoin(schedules.map(function (s) { return /^[A-Z]{2}/.test(s.name) ? s.name : s.name.charAt(0).toLowerCase() + s.name.slice(1); })) + ". Anything else is quoted before we start, so there are no surprise bills.",
       "2. What we need from you: your records by the " + o2.due + " of each month. That's what lets us hit your deadlines.",
       "3. The fee: " + money(monthly, cur) + " a month" + (vatRate ? " plus VAT" : "") + ", reviewed each " + (o.review || "April") + ".",
       "",

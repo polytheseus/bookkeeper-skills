@@ -73,5 +73,8 @@ eq("bad due", eb.build({ country: "uk", services: ["books"], start: "2026-11-01"
 eq("frac due", eb.build({ country: "uk", services: ["books"], start: "2026-11-01", dueDay: "7.5" }).error, "Records-due day must be a whole number from 1 to 28.");
 ok("query mins", eb.build({ country: "uk", services: ["books"], start: "2026-11-01", queryMinutes: "45" }).clauses[1].t.indexOf("45 minutes") >= 0);
 
+ok("email keeps VAT capitals", eb.build({ country: "uk", services: ["books", "vat", "yearend"], start: "2026-11-01" }).email.indexOf("monthly bookkeeping, VAT returns (Making Tax Digital) and year-end file for your accountant.") >= 0);
+ok("email one service", eb.build({ country: "uk", services: ["payroll"], start: "2026-11-01" }).email.indexOf("What's included: payroll.") >= 0);
+
 console.log(pass + " passed, " + fail + " failed");
 process.exit(fail ? 1 : 0);

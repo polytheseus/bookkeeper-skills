@@ -315,7 +315,7 @@
     var res = build(read());
     var out = $("cu-out");
     if (res.error) { out.innerHTML = "<p class=\"qb-warn\">" + esc(res.error) + "</p>"; return; }
-    var h = "<p class=\"qb-due\"><strong>" + esc(res.entityLabel) + ", " + esc(res.period) + ": " + res.months + (res.months === 1 ? " month" : " months") + " × " + res.accounts + (res.accounts === 1 ? " account" : " accounts") + ", " + res.tasks.length + " tasks.</strong> To price it, put these numbers into the <a href=\"how-much-to-charge-for-bookkeeping#catchup\">catch-up fee calculator</a>.</p>";
+    var h = "<p class=\"qb-due\"><strong>" + esc(res.entityLabel) + ", " + esc(res.period) + ": " + res.months + (res.months === 1 ? " month" : " months") + " × " + res.accounts + (res.accounts === 1 ? " account" : " accounts") + ", " + res.tasks.length + " tasks.</strong> To price it, put these numbers into the <a href=\"https://polytheseus.com/bookkeeper-skills/guides/how-much-to-charge-for-bookkeeping#catchup\" target=\"_blank\" rel=\"noopener\">catch-up fee calculator</a>.</p>";
     res.warnings.forEach(function (w) { h += "<p class=\"qb-warn\">" + esc(w) + "</p>"; });
     h += "<h3>Statements to request</h3><ul class=\"me-list\">" + res.requests.map(function (r) { return "<li><label><input type=\"checkbox\" data-cu-i> <span class=\"me-g\">" + esc(r.account) + ":</span> " + esc(r.statements) + ", " + esc(r.from) + " to " + esc(r.to) + "</label></li>"; }).join("") + "</ul>";
     if (res.deadlines.length) {

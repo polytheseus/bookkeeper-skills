@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Christmas closing email builder (free tool) | Polytheseus</title>
+<meta name="robots" content="noindex, follow">
+<link rel="stylesheet" href="/assets/brand.css">
+<link rel="stylesheet" href="../style.css">
+<style>
+.answer{background:var(--card);border:1px solid var(--rule);border-left:5px solid var(--green);border-radius:6px;padding:14px 18px;margin:28px 0}
+.answer p{margin:.3em 0}
+table.t{width:100%;border-collapse:collapse;background:var(--card);font-size:15px;margin:12px 0 20px}
+table.t th,table.t td{border:1px solid var(--rule);padding:7px 9px;text-align:left;vertical-align:top}
+table.t th{background:#eef2f6;font-family:Georgia,serif}
+.toc{font-size:15px}
+.tool{background:var(--card);border:2px solid var(--green);border-radius:8px;padding:18px 20px;margin:20px 0}
+.tool label{display:block;font-weight:600;margin:10px 0 2px}
+.tool label span{font-weight:400;color:var(--muted);font-size:14px}
+.tool input,.tool select{font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--rule);border-radius:5px;width:100%;max-width:240px}
+.tool fieldset{border:1px solid var(--rule);border-radius:6px;margin:12px 0;padding:8px 12px}
+.tool legend{font-weight:600;padding:0 4px}
+.tool fieldset label{display:inline-block;font-weight:400;margin:4px 14px 4px 0}
+.tool fieldset input{width:auto;margin-right:5px}
+.tool select{max-width:340px}
+.tool button{font:inherit;font-weight:600;border:0;border-radius:4px;padding:9px 18px;cursor:pointer;background:var(--green);color:#fff;margin:14px 6px 0 0}
+.tool button.ghost{background:transparent;color:var(--green);border:2px solid var(--green);padding:7px 16px}
+.qb-due{background:var(--green-l);border-radius:5px;padding:9px 12px}
+.qb-warn{background:var(--amber-l);border-radius:5px;padding:9px 12px}
+pre.email{white-space:pre-wrap;background:var(--card);color:var(--ink);border:1px solid var(--rule);border-radius:6px;padding:14px 16px;font:15px/1.55 -apple-system,Segoe UI,sans-serif}
+.cta{background:var(--card);border:2px solid var(--green);border-radius:8px;padding:20px 22px;margin:34px 0}
+h3{margin-top:1.4em}
+@media print{
+  .pt-bar,.pt-foot,header.hero,.answer,.toc,main>section:not(#builder),.cta,aside,.pagenote,main>p.small,.tool>*:not(#cc-out),#cc-out button,#cc-msg{display:none!important}
+  .tool{border:0;padding:0;margin:0}
+}
+</style>
+<style>
+body{background:var(--bg)}
+.pt-embed-main{max-width:900px;margin:0 auto;padding:4px 14px 10px}
+.pt-embed-main h2{margin-top:12px}
+.pt-embed-by{font:14px/1.5 "Inter","Segoe UI",system-ui,sans-serif;color:#5d6268;margin:10px 0 0;padding-top:8px;border-top:1px solid #dedad2}
+@media print{.pt-embed-by{display:none}}
+</style>
+</head>
+<body>
+<main class="pt-embed-main">
+<h2>Free builder: your Christmas closing email</h2>
+<div class="tool">
+  <p style="margin-top:0">Pick your dates, your nation and what your clients use you for. You get the email, the bank holidays and working days you lose, and the deadlines to deal with before you close. Nothing you type leaves your browser.</p>
+  <label for="cc-nation">Nation <span>(for bank holidays)</span></label>
+  <select id="cc-nation">
+    <option value="ew" selected>England and Wales</option>
+    <option value="sc">Scotland</option>
+    <option value="ni">Northern Ireland</option>
+  </select>
+  <label for="cc-last">Last day open</label>
+  <input type="date" id="cc-last" value="2026-12-23">
+  <label for="cc-back">Back on</label>
+  <input type="date" id="cc-back" value="2027-01-04">
+  <label for="cc-cutoff">Send-it-by date <span>(working days before you close)</span></label>
+  <select id="cc-cutoff">
+    <option value="0">The last day open</option>
+    <option value="3">3 working days before</option>
+    <option value="5" selected>5 working days before</option>
+    <option value="10">10 working days before</option>
+  </select>
+  <fieldset>
+    <legend>Your clients use you for</legend>
+    <label><input type="checkbox" name="cc-svc" value="sa" checked>Self Assessment</label>
+    <label><input type="checkbox" name="cc-svc" value="vat" checked>VAT returns</label>
+    <label><input type="checkbox" name="cc-svc" value="payroll" checked>Payroll</label>
+    <label><input type="checkbox" name="cc-svc" value="ltd">Company accounts</label>
+    <label><input type="checkbox" name="cc-svc" value="cis">CIS</label>
+  </fieldset>
+  <div id="cc-saby-row">
+    <label for="cc-saby">Self Assessment records by <span>(optional)</span></label>
+    <input type="date" id="cc-saby" value="">
+  </div>
+  <label for="cc-emergency">If something can't wait <span>(optional, e.g. "text Sam on 07700 900123")</span></label>
+  <input type="text" id="cc-emergency" style="max-width:420px">
+  <label for="cc-sender">Your name <span>(optional)</span></label>
+  <input type="text" id="cc-sender">
+  <label for="cc-practice">Practice name <span>(optional)</span></label>
+  <input type="text" id="cc-practice">
+  <p><button type="button" id="cc-go">Write the email</button></p>
+  <div id="cc-out" aria-live="polite"></div>
+</div>
+<p class="small">Sending one email to every client? Tick everything your clients use; a client who isn't VAT-registered can ignore the VAT line. For a tailored version, build one per client group.</p>
+<p class="pt-embed-by">Free tool by <a href="https://polytheseus.com/" target="_blank" rel="noopener">Polytheseus</a> · <a href="https://polytheseus.com/bookkeeper-skills/guides/christmas-closure-email#builder" target="_blank" rel="noopener">Full guide and how to use it</a> · Nothing you type leaves your browser.</p>
+</main>
+<script src="../guides/christmas-closure.js"></script>
+<script>
+(function () {
+  var last = 0;
+  function send() {
+    var h = Math.ceil(document.documentElement.scrollHeight);
+    if (h !== last && window.parent !== window) { last = h; window.parent.postMessage({ptHeight: h}, "*"); }
+  }
+  addEventListener("load", send);
+  if (window.ResizeObserver) new ResizeObserver(send).observe(document.body);
+  else setInterval(send, 700);
+})();
+</script>
+</body>
+</html>

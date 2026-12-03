@@ -94,5 +94,18 @@ var n = 0;
     });
   });
 });
+
+// Bank holidays (fixed 3 Dec 2026: steps landed on Mon 28 Dec 2026, the Boxing Day substitute)
+var X = ob.buildPlan({ country: "uk", entity: "sole", services: ["books", "sa"], today: "2026-12-14", hasPrevious: true, previous: "Smith & Co", faceToFace: true, firstDeadline: "2027-01-31" });
+ok(!X.error, "Christmas plan builds");
+X.steps.forEach(function (s) { var i = s.date.toISOString().slice(0, 10), w = s.date.getUTCDay(); ok(w !== 0 && w !== 6 && ob.HOLIDAYS.uk.indexOf(i) < 0, "working day: " + s.stage + " " + i); });
+ok(/due date of Tuesday 29 December 2026/.test(X.text), "records due skips 25-28 Dec");
+ok(/Tuesday 29 December 2026/.test(X.welcome), "welcome email due date skips 28 Dec");
+ok(!/Bank holidays are only loaded/.test(X.text), "no holiday-years warning in 2026");
+ok(ob.addDays(new Date(Date.UTC(2026, 11, 24)), 1, ob.HOLIDAYS.uk).toISOString().slice(0, 10) === "2026-12-29", "24 Dec + 1 = 29 Dec (UK)");
+ok(ob.addDays(new Date(Date.UTC(2026, 11, 31)), 1, ob.HOLIDAYS.uk).toISOString().slice(0, 10) === "2027-01-05", "31 Dec + 1 = 5 Jan (UK incl. Scotland 4 Jan)");
+ok(ob.addDays(new Date(Date.UTC(2026, 10, 25)), 1, ob.HOLIDAYS.us).toISOString().slice(0, 10) === "2026-11-27", "US Thanksgiving skipped");
+var Y = ob.buildPlan({ country: "uk", entity: "sole", services: ["books"], today: "2029-03-01", faceToFace: true });
+ok(/Bank holidays are only loaded for 2026 to 2028/.test(Y.text), "warning outside holiday years");
 console.log(pass + "/" + (pass + fail) + " passed (" + n + " combos)");
 process.exit(fail ? 1 : 0);

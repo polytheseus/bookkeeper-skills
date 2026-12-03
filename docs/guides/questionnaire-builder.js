@@ -99,10 +99,24 @@
   function fmtUS(d) { return WEEKDAYS[d.getUTCDay()] + ", " + MONTHS[d.getUTCMonth()] + " " + d.getUTCDate() + ", " + d.getUTCFullYear(); }
   function iso(d) { return d.toISOString().slice(0, 10); }
 
-  // Records-due date: deadline minus prep weeks, moved back to a weekday.
-  function recordsDue(deadline, prepWeeks) {
+  // Bank holidays 2026-2028, copied from onboarding-builder.js (same sources
+  // as month-end.js; UK = a holiday in any UK nation). Upkeep: add the next
+  // year each October with month-end.js and onboarding-builder.js.
+  var HOLIDAYS = {
+    uk: ["2026-01-01", "2026-01-02", "2026-03-17", "2026-04-03", "2026-04-06", "2026-05-04", "2026-05-25", "2026-06-15", "2026-07-13", "2026-08-03", "2026-08-31", "2026-11-30", "2026-12-25", "2026-12-28",
+      "2027-01-01", "2027-01-04", "2027-03-17", "2027-03-26", "2027-03-29", "2027-05-03", "2027-05-31", "2027-07-12", "2027-08-02", "2027-08-30", "2027-11-30", "2027-12-27", "2027-12-28",
+      "2028-01-03", "2028-01-04", "2028-03-17", "2028-04-14", "2028-04-17", "2028-05-01", "2028-05-29", "2028-07-12", "2028-08-07", "2028-08-28", "2028-11-30", "2028-12-25", "2028-12-26"],
+    us: ["2026-01-01", "2026-01-19", "2026-02-16", "2026-05-25", "2026-06-19", "2026-07-03", "2026-09-07", "2026-10-12", "2026-11-11", "2026-11-26", "2026-12-25",
+      "2027-01-01", "2027-01-18", "2027-02-15", "2027-05-31", "2027-06-18", "2027-07-05", "2027-09-06", "2027-10-11", "2027-11-11", "2027-11-25", "2027-12-24", "2027-12-31",
+      "2028-01-17", "2028-02-21", "2028-05-29", "2028-06-19", "2028-07-04", "2028-09-04", "2028-10-09", "2028-11-10", "2028-11-23", "2028-12-25"]
+  };
+
+  // Records-due date: deadline minus prep weeks, moved back to a working day
+  // (no weekend, no bank holiday in hol).
+  function recordsDue(deadline, prepWeeks, hol) {
     var d = new Date(deadline.getTime() - prepWeeks * 7 * DAY);
-    while (d.getUTCDay() === 0 || d.getUTCDay() === 6) d = new Date(d.getTime() - DAY);
+    hol = hol || [];
+    while (d.getUTCDay() === 0 || d.getUTCDay() === 6 || hol.indexOf(iso(d)) !== -1) d = new Date(d.getTime() - DAY);
     return d;
   }
 
@@ -118,7 +132,7 @@
     if (!deadline) return { error: "Enter the filing deadline as a date." };
     var prep = Math.round(Number(opts.prepWeeks));
     if (!isFinite(prep) || prep < 0 || prep > 26) return { error: "Enter the weeks you need to prepare as a number from 0 to 26." };
-    var due = recordsDue(deadline, prep);
+    var due = recordsDue(deadline, prep, HOLIDAYS[country]);
     var today = parse(opts.today);
     var warning = "";
     if (today && due <= today) warning = "That records-due date has already passed. Ask for the records as soon as possible, or shorten your prep time.";
@@ -185,7 +199,7 @@
     };
   }
 
-  var api = { buildPack: buildPack, BANK: BANK, recordsDue: recordsDue };
+  var api = { buildPack: buildPack, BANK: BANK, recordsDue: recordsDue, HOLIDAYS: HOLIDAYS };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; return; }
 
   // ---- DOM wiring ----

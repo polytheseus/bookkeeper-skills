@@ -42,11 +42,26 @@
     var d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
     return d.getUTCMonth() === +m[2] - 1 ? d : null;
   }
-  function addDays(d, n) {
+  // Bank holidays 2026-2028, same sources as month-end.js: gov.uk/bank-holidays.json
+  // (fetched 1 Nov 2026) and the OPM federal holiday schedule (observed dates).
+  // UK = a bank holiday in any UK nation (the form has no nation choice, and
+  // skipping one only moves a step a day later). Upkeep: add the next year each
+  // October, with month-end.js.
+  var HOLIDAYS = {
+    uk: ["2026-01-01", "2026-01-02", "2026-03-17", "2026-04-03", "2026-04-06", "2026-05-04", "2026-05-25", "2026-06-15", "2026-07-13", "2026-08-03", "2026-08-31", "2026-11-30", "2026-12-25", "2026-12-28",
+      "2027-01-01", "2027-01-04", "2027-03-17", "2027-03-26", "2027-03-29", "2027-05-03", "2027-05-31", "2027-07-12", "2027-08-02", "2027-08-30", "2027-11-30", "2027-12-27", "2027-12-28",
+      "2028-01-03", "2028-01-04", "2028-03-17", "2028-04-14", "2028-04-17", "2028-05-01", "2028-05-29", "2028-07-12", "2028-08-07", "2028-08-28", "2028-11-30", "2028-12-25", "2028-12-26"],
+    us: ["2026-01-01", "2026-01-19", "2026-02-16", "2026-05-25", "2026-06-19", "2026-07-03", "2026-09-07", "2026-10-12", "2026-11-11", "2026-11-26", "2026-12-25",
+      "2027-01-01", "2027-01-18", "2027-02-15", "2027-05-31", "2027-06-18", "2027-07-05", "2027-09-06", "2027-10-11", "2027-11-11", "2027-11-25", "2027-12-24", "2027-12-31",
+      "2028-01-17", "2028-02-21", "2028-05-29", "2028-06-19", "2028-07-04", "2028-09-04", "2028-10-09", "2028-11-10", "2028-11-23", "2028-12-25"]
+  };
+  var HOL_YEARS = [2026, 2027, 2028];
+  // n calendar days on, then forward to the next working day (no weekend,
+  // no bank holiday in hol).
+  function addDays(d, n, hol) {
     var r = new Date(d.getTime() + n * DAY);
-    var wd = r.getUTCDay(); // land on a weekday
-    if (wd === 6) r = new Date(r.getTime() + 2 * DAY);
-    if (wd === 0) r = new Date(r.getTime() + DAY);
+    hol = hol || [];
+    while (r.getUTCDay() === 0 || r.getUTCDay() === 6 || hol.indexOf(iso(r)) !== -1) r = new Date(r.getTime() + DAY);
     return r;
   }
   function fmt(d) { return WEEKDAYS[d.getUTCDay()] + " " + d.getUTCDate() + " " + MONTHS[d.getUTCMonth()] + " " + d.getUTCFullYear(); }
@@ -93,8 +108,9 @@
     var risk = country === "uk" ? rateRisk({ country: country, faceToFace: !!o.faceToFace, risks: o.risks }) : null;
     var warnings = [];
 
+    var hol = HOLIDAYS[country];
     var steps = [];
-    function step(day, stage, task, detail) { steps.push({ date: addDays(start, day), stage: stage, task: task, detail: detail || [] }); }
+    function step(day, stage, task, detail) { steps.push({ date: addDays(start, day, hol), stage: stage, task: task, detail: detail || [] }); }
 
     // 1. Screening
     step(0, "Screening", "Check for conflicts and that the work is within your competence and supervision",
@@ -152,7 +168,7 @@
     // 6. Systems, records, handover
     step(5, "Systems", "Set up the books", ["Software access (client invites you as accountant or adviser)", "Connect bank and card feeds for every account the business uses", "Receipt capture app or shared folder", "Agree the chart of accounts and opening balances"]);
     var docs = buildDocs(country, o.entity, services, o.hasPrevious);
-    step(5, "First records request", "Send the first records request with a due date of " + fmt(addDays(start, 12)), docs.slice(0, 6).concat(docs.length > 6 ? ["…and the rest of the list below"] : []));
+    step(5, "First records request", "Send the first records request with a due date of " + fmt(addDays(start, 12, hol)), docs.slice(0, 6).concat(docs.length > 6 ? ["…and the rest of the list below"] : []));
     step(10, "Handover call", "Walk the client through how it will work", ["Who to contact, how to send records, when you need them each month", "The deadlines calendar for their year, each with a records-due date"]);
     step(30, "30-day review", "Check the onboarding worked", ["Bank feeds working, records arriving on time", "Volume within the engagement letter's assumptions (if not, revisit the fee now, not at year end)", "Authorisation confirmed" + (o.hasPrevious ? "; previous figures received and opening balances agreed" : "")]);
     if (risk) {
@@ -167,6 +183,8 @@
       else if (lead < 21) warnings.push("The first deadline is only " + lead + " days away. Authorisation can take longer than that, so agree in writing now who files this one and what you need from the client by when.");
       else if (lead < 45) warnings.push("The first deadline is " + lead + " days away: send the authorisation request and the records request on day one.");
     }
+    var lastYear = steps.length ? steps[steps.length - 1].date.getUTCFullYear() : start.getUTCFullYear();
+    if (HOL_YEARS.indexOf(start.getUTCFullYear()) < 0 || HOL_YEARS.indexOf(lastYear) < 0) warnings.push("Bank holidays are only loaded for " + HOL_YEARS[0] + " to " + HOL_YEARS[HOL_YEARS.length - 1] + ", so dates outside those years skip weekends only.");
     if (risk && risk.stop) warnings.unshift(risk.stop);
 
     var res = { country: country, entity: ents[o.entity], company: company, services: services, steps: steps, risk: risk, docs: docs, warnings: warnings };
@@ -208,7 +226,7 @@
 
   function welcomeEmail(r, contact, practice, start, deadline) {
     var first = contact ? contact.split(" ")[0] : "[first name]";
-    var due = fmt(addDays(start, 12));
+    var due = fmt(addDays(start, 12, HOLIDAYS[r.country]));
     var lines = [
       "Subject: Welcome, and what happens next",
       "",
@@ -286,7 +304,7 @@
     return rows.map(function (row) { return row.map(csvCell).join(","); }).join("\n");
   }
 
-  var api = { buildPlan: buildPlan, rateRisk: rateRisk, ENTITIES: ENTITIES, SERVICES: SERVICES, addDays: addDays };
+  var api = { buildPlan: buildPlan, rateRisk: rateRisk, ENTITIES: ENTITIES, SERVICES: SERVICES, addDays: addDays, HOLIDAYS: HOLIDAYS };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; return; }
 
   // ---- DOM wiring ----

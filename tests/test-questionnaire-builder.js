@@ -81,5 +81,11 @@ r = qb.buildPack({ country: "uk", deadline: "2027-01-31", prepWeeks: 4, today: "
 ok("past due warning", r.warning.indexOf("already passed") >= 0);
 eq("zero prep weekday", qb.buildPack({ country: "uk", deadline: "2027-01-31", prepWeeks: 0 }).recordsDue, "2027-01-29");
 
+
+// Bank holidays (fixed 3 Dec 2026: 4 and 5 weeks before 31 Jan 2027 fell on 1 Jan and 25 Dec)
+ok(qb.buildPack({ country: "uk", types: [], deadline: "2027-01-31", prepWeeks: 4 }).recordsDue === "2026-12-31", "4 weeks before 31 Jan 2027 = Thu 31 Dec, not New Year's Day");
+ok(qb.buildPack({ country: "uk", types: [], deadline: "2027-01-31", prepWeeks: 5 }).recordsDue === "2026-12-24", "5 weeks = Thu 24 Dec, not Christmas Day");
+ok(qb.buildPack({ country: "uk", types: [], deadline: "2027-01-31", prepWeeks: 8 }).recordsDue === "2026-12-04", "8 weeks unchanged");
+ok(qb.buildPack({ country: "us", types: [], deadline: "2026-12-03", prepWeeks: 1 }).recordsDue === "2026-11-25", "US: Thanksgiving 26 Nov skipped back to 25 Nov");
 console.log(pass + " passed, " + fail + " failed");
 process.exit(fail ? 1 : 0);

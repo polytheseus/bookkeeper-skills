@@ -82,8 +82,8 @@ Five more skills for the rest of the practice workload:
 - `return-review`: a pre-filing review of a UK Self Assessment return: ties it to the books and P60, 23 box-by-box slip checks, year-on-year comparison, review note and the client approval email.
 - `fee-review`: find under-priced clients by effective hourly rate, price catch-up and extra work, fee-increase letters by client group and replies to pushback.
 
-It includes all 9 skills as a ready-made ChatGPT / Gemini / Claude setup, a
-copy-paste prompt pack (18 prompts) for any chat app, and the coding-agent
+It includes all 10 skills as a ready-made ChatGPT / Gemini / Claude setup, a
+copy-paste prompt pack (19 prompts) for any chat app, and the coding-agent
 versions.
 
 **[Get Bookkeeper Skills Pro: £24 / $29 / €27](https://polytheseus.com/bookkeeper-skills/#pro)**. You pay once and get updates for life.

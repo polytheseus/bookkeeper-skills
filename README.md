@@ -80,6 +80,7 @@ Five more skills for the rest of the practice workload:
 - `month-end-close`: a small-client close checklist (bank, processors, suspense, ledgers, payroll, VAT/sales tax, adjustments, director's loan), trial-balance red flags, and a 200-word client month summary.
 - `year-end-pack`: a tailored year-end / tax-return questionnaire (UK sole trader, landlord, director; US Schedule C and rental), with the items clients forget, a document checklist and a preparer review list.
 - `return-review`: a pre-filing review of a UK Self Assessment return: ties it to the books and P60, 23 box-by-box slip checks, year-on-year comparison, review note and the client approval email.
+- `time-to-pay`: for a client who can't pay the January bill: file anyway, what waiting costs (interest and the 5% penalty dates), coding out and other cheaper routes first, the income and spending figures HMRC asks for and an offer, a client email, HMRC call notes and a plan tracker.
 - `fee-review`: find under-priced clients by effective hourly rate, price catch-up and extra work, fee-increase letters by client group and replies to pushback.
 
 It includes all 10 skills as a ready-made ChatGPT / Gemini / Claude setup, a

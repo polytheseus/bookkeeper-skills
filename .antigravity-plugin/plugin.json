@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "polytheseus-bookkeeper-skills",
   "displayName": "Bookkeeper Skills",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "description": "Specific records requests and chasing sequences tied to filing deadlines, client-friendly transaction query lists with proposed categories, and plain-English explanations of tax bills and accounts.",
   "logo": "plugins/bookkeeper/.claude-plugin/icon.png",
   "suggestedPrompts": [

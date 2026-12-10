@@ -84,8 +84,9 @@ Five more skills for the rest of the practice workload:
 - `fee-review`: find under-priced clients by effective hourly rate, price catch-up and extra work, fee-increase letters by client group and replies to pushback.
 
 It includes all 10 skills as a ready-made ChatGPT / Gemini / Claude setup, a
-copy-paste prompt pack (19 prompts) for any chat app, and the coding-agent
-versions.
+copy-paste prompt pack (19 prompts) for any chat app, the coding-agent
+versions, and a client details form (one offline HTML file) that flags a
+wrong UTR, NI number or P60 PAYE reference before it holds up a return.
 
 **[Get Bookkeeper Skills Pro: £24 / $29 / €27](https://polytheseus.com/bookkeeper-skills/#pro)**. You pay once and get updates for life.
 Checkout and VAT/sales tax are handled by [Polar](https://polar.sh) (merchant of record).

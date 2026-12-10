@@ -28,11 +28,9 @@ Claude picks the right skill and asks for anything it needs.
 Nothing. The plugin is instructions only: Markdown skills with no MCP servers, hooks, scripts or
 network calls. It collects, stores and sends no data. What you type is handled by Claude as usual.
 
-## Links
+## Help and more
 
-- Website and guides: https://polytheseus.com/bookkeeper-skills/
-- Source and other AI tools (ChatGPT, Gemini, Codex, Cursor and more): https://github.com/polytheseus/bookkeeper-skills
-- Help or a bug: https://github.com/polytheseus/bookkeeper-skills/issues or support@polytheseus.com
-- A paid Pro pack with more skills is described on the website.
+The website, source code, help and privacy links are on this plugin's directory listing.
+Versions for other AI tools are in the same source repository.
 
 Made by polytheseus. MIT licence.

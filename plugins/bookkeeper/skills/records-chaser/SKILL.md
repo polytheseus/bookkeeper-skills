@@ -62,8 +62,8 @@ This list does most of the work. Rules:
 
 ## Step 3: Pick the deadline anchors
 
-Work backwards from the real filing date. Check current dates on gov.uk or
-irs.gov before relying on them; these are the common ones:
+Work backwards from the real filing date. Check current dates on the official GOV UK or
+IRS guidance before relying on them; these are the common ones:
 
 **UK**
 - Self Assessment online return and balancing payment: **31 January** after
@@ -175,10 +175,10 @@ van finance agreement, mileage. 9 Screwfix card payments over £50 no receipts.
 Asked once on 2 Oct by email, no reply."
 
 Good output: a numbered list (1. Monzo statements 6 April 2025 – 5 April
-2026, the download from the app is fine; 2. van finance agreement or the
+2026, the export from the app is fine; 2. van finance agreement or the
 yearly statement from the lender; 3. business miles for the year, a
 rough log or diary estimate with how you worked it out; 4–12. the nine
 Screwfix payments with dates and amounts, "a Screwfix account order history
-download covers all of these"), records due 30 November so there's time
+export covers all of these"), records due 30 November so there's time
 before 31 January, a text version, the Day 7 nudge (he hasn't replied, so
 switch to text), and a tracking table.

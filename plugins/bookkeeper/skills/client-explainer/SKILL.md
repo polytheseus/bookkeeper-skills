@@ -15,7 +15,7 @@ accountant got it wrong" reviews.
 This skill writes the explanation. It doesn't change the numbers or give
 new tax advice. If the right answer depends on the client's full position,
 it says "your accountant will confirm" and lists what to check. Figures and
-rules are prompts to verify against gov.uk or irs.gov.
+rules are prompts to verify against the official GOV UK or IRS guidance.
 
 ## Step 1: Get the facts
 
@@ -111,7 +111,7 @@ counts when it's received.) Ask the accountant which basis applies.
 - What we need from you: [the practice's process, e.g. "upload receipts to
   the app each week" or "send bank statements by the 20th after each
   quarter"].
-- Check the current thresholds and exemptions on gov.uk before sending.
+- Check the current thresholds and exemptions on GOV UK before sending.
 
 ### UK: Budget 2026 changes from 6 April 2027 (announced 28 Oct 2026)
 
@@ -133,7 +133,7 @@ Finance Bill passes or HMRC's guidance changes. None of these affect the
 - **Property income** (landlords) is taxed at its own rates from 2027/28:
   24% basic, 44% higher, 49% additional (England, Wales and Northern
   Ireland; Scotland and Wales may set their own).
-- Check the current position on gov.uk before quoting any of these.
+- Check the current position on GOV UK before quoting any of these.
 
 ### UK: VAT in two lines
 

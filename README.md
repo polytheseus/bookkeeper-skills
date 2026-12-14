@@ -81,10 +81,11 @@ Five more skills for the rest of the practice workload:
 - `year-end-pack`: a tailored year-end / tax-return questionnaire (UK sole trader, landlord, director; US Schedule C and rental), with the items clients forget, a document checklist and a preparer review list.
 - `return-review`: a pre-filing review of a UK Self Assessment return: ties it to the books and P60, 23 box-by-box slip checks, year-on-year comparison, review note and the client approval email.
 - `time-to-pay`: for a client who can't pay the January bill: file anyway, what waiting costs (interest and the 5% penalty dates), coding out and other cheaper routes first, the income and spending figures HMRC asks for and an offer, a client email, HMRC call notes and a plan tracker.
+- `penalty-appeal`: for the February penalty notices: the 30-day appeal date for each, a reasonable-excuse test against HMRC's rules, an honest no-appeal call where it won't work, lateness the practice caused, the appeal letter (or SA370 wording), the client evidence request and the review and tribunal dates.
 - `fee-review`: find under-priced clients by effective hourly rate, price catch-up and extra work, fee-increase letters by client group and replies to pushback.
 
-It includes all 10 skills as a ready-made ChatGPT / Gemini / Claude setup, a
-copy-paste prompt pack (19 prompts) for any chat app, the coding-agent
+It includes all 11 skills as a ready-made ChatGPT / Gemini / Claude setup, a
+copy-paste prompt pack (20 prompts) for any chat app, the coding-agent
 versions, and a client details form (one offline HTML file) that flags a
 wrong UTR, NI number or P60 PAYE reference before it holds up a return.
 

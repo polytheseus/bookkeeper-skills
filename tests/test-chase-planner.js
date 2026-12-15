@@ -32,6 +32,26 @@ eq("late steps", dates(r), ["firm 2027-01-20", "last 2027-01-22"]);
 r = cp.planChase({ start: "2027-01-29", deadline: "2027-01-31", prepDays: 14 });
 eq("very late", dates(r), ["firm 2027-01-29"]);
 
+// UK substitute bank holidays (gov.uk/bank-holidays.json, read 15 Dec 2026):
+// Boxing Day 2026 is a Saturday -> Mon 28 Dec; Christmas and Boxing Day 2027
+// fall on the weekend -> Mon 27 and Tue 28 Dec; New Year 2028 is a Saturday -> Mon 3 Jan.
+r = cp.planChase({ start: "2026-12-21", deadline: "2027-01-31", prepDays: 14 });
+// nudge +7 = Mon 28 Dec (substitute holiday) -> Thu 24 Dec.
+eq("sub 2026 steps", dates(r), ["request 2026-12-21", "nudge 2026-12-24", "progress 2027-01-04", "firm 2027-01-15", "last 2027-01-22"]);
+var offs = ["2026-12-25", "2026-12-28", "2027-01-01", "2027-12-27", "2027-12-28", "2028-01-03"];
+var ons = ["2026-12-24", "2026-12-29", "2026-12-31", "2027-01-04", "2027-12-29", "2028-01-04"];
+offs.forEach(function (d) {
+  // a plan whose nudge (start + 7, gap >= 21) would land on d
+  var start = new Date(cp.parse(d).getTime() - 7 * 86400000).toISOString().slice(0, 10);
+  var x = cp.planChase({ start: start, deadline: "2028-06-30", prepDays: 30 });
+  eq("off " + d, x.steps[1].iso !== d, true);
+});
+ons.forEach(function (d) {
+  var start = new Date(cp.parse(d).getTime() - 7 * 86400000).toISOString().slice(0, 10);
+  var x = cp.planChase({ start: start, deadline: "2028-06-30", prepDays: 30 });
+  eq("on " + d, x.steps[1].iso, d);
+});
+
 // Errors.
 eq("past deadline", !!cp.planChase({ start: "2027-02-01", deadline: "2027-01-31", prepDays: 7 }).error, true);
 eq("same day", !!cp.planChase({ start: "2027-01-31", deadline: "2027-01-31", prepDays: 7 }).error, true);

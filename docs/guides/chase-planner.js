@@ -20,10 +20,26 @@
   function fmt(d) { return WEEKDAYS[d.getUTCDay()] + " " + d.getUTCDate() + " " + MONTHS[d.getUTCMonth()] + " " + d.getUTCFullYear(); }
 
   // Weekends plus 25 and 26 December and 1 January (holidays in the UK and,
-  // for 25 Dec and 1 Jan, the US) are not good days to send a chaser.
+  // for 25 Dec and 1 Jan, the US) are not good days to send a chaser. When
+  // one of those falls on a weekend, the UK substitute weekday is off too
+  // (gov.uk/bank-holidays: 28 Dec 2026, 27 and 28 Dec 2027, 3 Jan 2028).
+  function weekend(d) { var wd = d.getUTCDay(); return wd === 0 || wd === 6; }
+  function holidays(y) {
+    var list = [], fixed = [[y, 11, 25], [y, 11, 26], [y, 0, 1]];
+    fixed.forEach(function (f) { list.push(Date.UTC(f[0], f[1], f[2])); });
+    fixed.forEach(function (f) {
+      var t = Date.UTC(f[0], f[1], f[2]);
+      if (!weekend(new Date(t))) return;
+      var s = t;
+      while (weekend(new Date(s)) || list.indexOf(s) >= 0) s += DAY;
+      list.push(s);
+    });
+    return list;
+  }
   function off(d) {
-    var wd = d.getUTCDay(), md = (d.getUTCMonth() + 1) * 100 + d.getUTCDate();
-    return wd === 0 || wd === 6 || md === 1225 || md === 1226 || md === 101;
+    if (weekend(d)) return true;
+    var t = d.getTime(), y = d.getUTCFullYear();
+    return holidays(y).indexOf(t) >= 0 || holidays(y - 1).indexOf(t) >= 0;
   }
   // Move a send date off a weekend or holiday: to the working day before,
   // unless that is on or before `after`, then to the working day after

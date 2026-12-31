@@ -116,6 +116,30 @@ var n = 0, bad = 0;
 eq("combos clean", bad, 0);
 ok("combos counted", n > 1000);
 
+// Dates that have passed (o.today). Without o.today nothing changes.
+var P = { rate: 40, seShort: 1, records: "statements" };
+function at(day, when, year) { return { rate: 40, seShort: 1, records: "statements", today: day, when: when, taxYear: year }; }
+["2026-11-30|2025/26|nov", "2026-12-01|2025/26|dec", "2026-12-31|2025/26|dec", "2027-01-01|2025/26|jan1", "2027-01-15|2025/26|jan1",
+ "2027-01-16|2025/26|jan2", "2027-01-31|2025/26|jan2", "2027-02-01|2026/27|nov", "2027-12-01|2026/27|dec"].forEach(function (c) {
+  c = c.split("|"); eq("startOn " + c[0], sa.startOn(c[0]), { year: c[1], when: c[2] });
+});
+eq("clause unchanged before 30 Nov", sa.lateClause(at("2026-11-30", "nov")), sa.lateClause(P));
+eq("email unchanged before 30 Nov", sa.email(at("2026-11-30", "dec")), sa.email(at(undefined, "dec")));
+has("tax code route on its last day", sa.email(at("2026-12-30", "dec")), "30 December 2026");
+hasnt("tax code route closed", sa.email(at("2026-12-31", "dec")), "tax code");
+hasnt("no 30 November offer in December", sa.email(at("2026-12-01", "dec")), "30 November");
+hasnt("passed records date", sa.email(at("2027-01-02", "nov")), "30 November");
+has("passed records date is left to fill", sa.email(at("2027-01-02", "nov")), "arrive by [date]");
+has("jan email keeps the charge", sa.email(at("2027-01-02", "jan1")), "30% late-records charge");
+has("jan email deadline line ends cleanly", sa.email(at("2027-01-02", "jan1")), "due the same day.\n\nIf you're happy");
+has("dec clause", sa.lateClause(at("2026-12-05", "dec")), "15% late-records charge and assumes we receive your complete records by 31 December 2026");
+has("jan clause", sa.lateClause(at("2027-01-02", "jan1")), "by 15 January 2027. If they arrive after that we will do our best, the charge goes up to 50%");
+has("jan clause follows a later pick", sa.lateClause(at("2027-01-02", "jan2")), "includes a 50% late-records charge");
+has("late clause", sa.lateClause(at("2027-02-01", "jan2", "2025/26")), "deadline for this return has passed");
+has("late email", sa.email(at("2027-02-01", "jan2", "2025/26")), "The online deadline was 31 January 2027");
+has("next year in January is the normal clause", sa.lateClause(at("2027-01-02", "nov", "2026/27")), "by 30 November 2027");
+has("next year in January keeps the tax code route", sa.email(at("2027-01-02", "nov", "2026/27")), "30 December 2027");
+
 // Email details.
 var e1 = sa.email({ rate: 40, seShort: 1, records: "statements", when: "dec", client: "Priya", me: "Jo" });
 has("e1", e1, "Hi Priya,");

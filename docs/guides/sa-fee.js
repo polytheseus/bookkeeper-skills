@@ -193,11 +193,41 @@
     return { rows: rows, csv: csv };
   }
 
+  // Which records dates have passed for this return. o.today is "2027-01-02" (the browser fills it in;
+  // without it nothing counts as passed). 0 = 30 Nov still ahead, 1 = December, 2 = 1-15 Jan, 3 = 16-31 Jan, 4 = after the deadline.
+  var WHEN = ["nov", "dec", "jan1", "jan2"];
+  function stage(o, y) {
+    var t = (o && o.today) || "", e = y.endYear;
+    if (!t || t <= e + "-11-30") return 0;
+    if (t <= e + "-12-31") return 1;
+    if (t <= (e + 1) + "-01-15") return 2;
+    return t <= (e + 1) + "-01-31" ? 3 : 4;
+  }
+  // The return and records date to start on: the first ones still possible.
+  function startOn(today) {
+    for (var i = 0; i < YEARS.length; i++) {
+      var s = stage({ today: today }, taxYear(YEARS[i]));
+      if (s < 4) return { year: YEARS[i], when: WHEN[s] };
+    }
+    return { year: YEARS[YEARS.length - 1], when: "jan2" };
+  }
+
   // The late-records clause for the engagement letter.
   function lateClause(o) {
     o = o || {};
     var y = taxYear(o.taxYear), late = o.latePct || LATE;
     var d = pos(late.dec, LATE.dec), j1 = pos(late.jan1, LATE.jan1), j2 = pos(late.jan2, LATE.jan2);
+    var s = stage(o, y), pen = " HMRC charges a £100 penalty for a late return even if no tax is due, and that penalty is yours to pay.";
+    if (s === 4) return "Records and deadlines. The " + y.filing + " deadline for this return has passed. We will prepare it as soon as we have your complete records. " +
+      "HMRC charges a £100 penalty for a late return even if no tax is due, with more after 3, 6 and 12 months, and those penalties are yours to pay.";
+    if (s) s = Math.max(s, WHEN.indexOf(o.when));
+    if (s === 3) return "Records and deadlines. Our fixed fee includes a " + j2 + "% late-records charge, because your records are due after 15 January. " +
+      "We will do our best, but cannot promise to file by " + y.filing + "." + pen;
+    if (s === 2) return "Records and deadlines. Our fixed fee includes a " + j1 + "% late-records charge and assumes we receive your complete records by 15 January " + (y.endYear + 1) + ". " +
+      "If they arrive after that we will do our best, the charge goes up to " + j2 + "%, and we cannot promise to file by " + y.filing + "." + pen;
+    if (s === 1) return "Records and deadlines. Our fixed fee includes a " + d + "% late-records charge and assumes we receive your complete records by 31 December " + y.endYear + ". " +
+      "If they arrive between 1 and 15 January " + (y.endYear + 1) + " the charge goes up to " + j1 + "%, because the work has to be done in our busiest weeks. " +
+      "If they arrive after 15 January we will do our best, the charge goes up to " + j2 + "%, and we cannot promise to file by " + y.filing + "." + pen;
     return "Records and deadlines. Our fixed fee assumes we receive your complete records by 30 November " + y.endYear + ". " +
       "If they arrive in December the fee rises by " + d + "%, and between 1 and 15 January " + (y.endYear + 1) + " by " + j1 + "%, " +
       "because the work has to be done in our busiest weeks. If they arrive after 15 January we will do our best, add " + j2 + "%, " +
@@ -209,30 +239,31 @@
   function email(o, q) {
     o = o || {};
     q = q || quote(o);
-    var y = q.year, name = (o.client || "").trim() || "there", me = (o.me || "").trim() || "[your name]";
+    var y = q.year, s0 = stage(o, y), name = (o.client || "").trim() || "there", me = (o.me || "").trim() || "[your name]";
     var inc = [], i;
     for (i = 0; i < q.lines.length; i++) if (q.lines[i].label.indexOf("Queries") !== 0) inc.push("- " + q.lines[i].label + (q.lines[i].page ? " (" + q.lines[i].page + ")" : ""));
     var feeLine = money(q.fee) + (q.vat !== null ? " plus VAT (" + money(q.vat) + " in total)" : "");
     var s = "Hi " + name + ",\n\n" +
       "Thanks for asking us to do your " + y.year + " Self Assessment tax return. Our fixed fee is " + feeLine + ".\n\n" +
       "That covers:\n" + inc.join("\n") + "\n- Answering your questions and explaining your tax bill and any payments on account\n\n";
-    if (q.surcharge > 0) s += "It includes a " + q.latePct + "% late-records charge because the records are due " + LATE_LABEL[q.when] + ". If you can get everything to us by 30 November, the fee is " + money(q.normalFee) + ".\n\n";
+    if (q.surcharge > 0) s += "It includes a " + q.latePct + "% late-records charge because the records are due " + LATE_LABEL[q.when] + "." + (s0 ? "" : " If you can get everything to us by 30 November, the fee is " + money(q.normalFee) + ".") + "\n\n";
     s += "It assumes:\n" +
-      "- Your records are complete and arrive " + (q.when === "nov" ? "by 30 November " + y.endYear : LATE_LABEL[q.when]) + "\n" +
+      "- Your records are complete and arrive " + (s0 > WHEN.indexOf(q.when) ? "by [date]" : q.when === "nov" ? "by 30 November " + y.endYear : LATE_LABEL[q.when]) + "\n" +
       "- The bookwork comes as " + RECORDS_LABEL[q.records] + "\n" +
       "- One round of questions, answered within a week\n\n" +
       "Not included (we'll quote first if you need them): HMRC enquiries or letters, amending a return after filing, earlier years, " +
       "Capital Gains Tax returns for UK property sales (due within 60 days), and paying the tax itself.\n\n";
     if (q.mtd) s += "Making Tax Digital for Income Tax: quarterly updates for your " + plural(q.mtd.sources, "income source", "income sources") + " are a separate service at " + money(q.mtd.fee) + " a year (" + money(q.mtd.monthly) + " a month).\n\n";
-    s += "The online deadline is " + y.filing + ", and any tax owed is due the same day. " +
-      "If you'd like any tax owed collected through your tax code instead, we need to file by " + y.taxCode + " (this only works if you're employed or get a pension and owe less than £3,000).\n\n" +
+    s += (s0 === 4 ? "The online deadline was " + y.filing + ", and any tax owed was due the same day, so penalties and interest may already be running." :
+      "The online deadline is " + y.filing + ", and any tax owed is due the same day.") +
+      (o.today && o.today > y.endYear + "-12-30" ? "" : " If you'd like any tax owed collected through your tax code instead, we need to file by " + y.taxCode + " (this only works if you're employed or get a pension and owe less than £3,000).") + "\n\n" +
       "If you're happy to go ahead, just reply to this email and we'll send the engagement letter.\n\n" +
       "Thanks,\n" + me;
     return s;
   }
 
   var api = { TIMES: TIMES, RECORDS: RECORDS, LATE: LATE, LATE_LABEL: LATE_LABEL, YEARS: YEARS,
-    taxYear: taxYear, quote: quote, priceList: priceList, lateClause: lateClause, email: email,
+    taxYear: taxYear, quote: quote, priceList: priceList, lateClause: lateClause, email: email, stage: stage, startOn: startOn,
     money: money, roundUp: roundUp };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; return; }
 
@@ -246,8 +277,13 @@
     for (k in TIMES) { var e = $("sa-t-" + k); if (e && e.value !== "") o[k] = e.value; }
     return o;
   }
+  function todayIso() {
+    var t = new Date();
+    return t.getFullYear() + "-" + ("0" + (t.getMonth() + 1)).slice(-2) + "-" + ("0" + t.getDate()).slice(-2);
+  }
   function read() {
     return {
+      today: todayIso(),
       taxYear: val("sa-year"), rate: val("sa-rate"), contingency: val("sa-cont"), vatReg: chk("sa-vatreg"),
       employments: val("sa-emp"), seShort: val("sa-ses"), seFull: val("sa-sef"), partnerships: val("sa-part"),
       properties: val("sa-prop"), disposals: val("sa-cgt"), savings: chk("sa-sav"), foreign: chk("sa-for"),
@@ -264,8 +300,11 @@
     for (i = 0; i < q.lines.length; i++) h += "<tr><td>" + esc(q.lines[i].label) + "</td><td>" + esc(q.lines[i].page) + "</td><td>" + q.lines[i].mins + "</td></tr>";
     h += "<tr><td colspan=2>Plus " + q.contingency + "% contingency" + (q.latePct ? " and " + q.latePct + "% late-records charge" : "") + "</td><td><strong>" + q.mins + "</strong> (" + q.hours + " h)</td></tr></table>";
     h += '<p class="qb-due"><strong>Fixed fee: ' + money(q.fee) + (q.vat !== null ? " plus VAT = " + money(q.vat) : "") + "</strong>";
-    if (q.surcharge > 0) h += " · " + money(q.normalFee) + " if the records arrive by 30 November";
+    var st = stage(o, q.year);
+    if (q.surcharge > 0 && !st) h += " · " + money(q.normalFee) + " if the records arrive by 30 November";
     h += "</p>";
+    if (st === 4) h += '<p class="qb-warn">The online deadline for this return has passed. Pick the next tax year unless you are quoting for a late return.</p>';
+    else if (st > WHEN.indexOf(q.when)) h += '<p class="qb-warn">That records date has passed for a ' + q.year.year + " return. Pick a later one.</p>";
     if (q.mtd) h += '<p class="qb-due">MTD quarterly updates: ' + q.mtd.updates + " a year for " + plural(q.mtd.sources, "income source", "income sources") + " = <strong>" + money(q.mtd.fee) + " a year</strong> (" + money(q.mtd.monthly) + " a month), on top of the return.</p>";
     for (i = 0; i < q.warnings.length; i++) h += '<p class="qb-warn">' + esc(q.warnings[i]) + "</p>";
     $("sa-out").innerHTML = h;
@@ -291,6 +330,11 @@
       for (k in TIMES) h += '<label>' + TIME_LABEL[k] + ' <input id="sa-t-' + k + '" inputmode="numeric" value="' + TIMES[k] + '"></label>';
       box.innerHTML = h;
     }
+    var on = startOn(todayIso());
+    $("sa-year").value = on.year; $("sa-when").value = on.when;
+    $("sa-year").addEventListener("change", function () {
+      $("sa-when").value = WHEN[Math.min(stage({ today: todayIso() }, taxYear(this.value)), 3)];
+    });
     $("sa-tool").addEventListener("input", render);
     $("sa-tool").addEventListener("change", render);
     $("sa-copy-email").addEventListener("click", function () { copy("sa-email", this); });
